@@ -3,10 +3,26 @@ package main
 import (
 	"fmt"
 	"net/http"
+
+	"smash-datadex/api"
+	"smash-datadex/models"
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Hello DataDex")
+
+	var characters []models.Character
+
+	err := api.FetchJSON(api.BaseURL+"/characters", characters)
+
+	if err != nil {
+		fmt.Fprintln(w, "Erreur :", err)
+		return
+	}
+
+	fmt.Fprintln(w, "Nombre de personnages :", len(characters))
+	fmt.Fprintln(w, "Premier personnage :", characters[0].DisplayName)
+	return
 }
 
 func main() {
