@@ -99,6 +99,8 @@ input[type="search"]::placeholder{
     gap: 12px;
     padding-inline:16px ;
     border-radius: 8px;
+    border-bottom: 1px solid var(--bordure);
+    padding-bottom:1rem ;
 }
 #menu a{
     padding-block: 10px;
@@ -110,4 +112,19 @@ input[type="search"]::placeholder{
 #perso-link{
     background-color: var(--accent);
     color: var(--texte-sur-accent);
+    font-weight: 700;
+}
+
+#filtre{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding-inline: 24px;
+    margin-top: 16px;
+}
+select{
+    min-height: 44px;
+    border: radius 8px;
+    background-color: var(--fond-surface) ;
+    color: var(--texte-principal);
 }
