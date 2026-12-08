@@ -124,7 +124,142 @@ input[type="search"]::placeholder{
 }
 select{
     min-height: 44px;
-    border: radius 8px;
+    border-radius:  8px;
     background-color: var(--fond-surface) ;
     color: var(--texte-principal);
+    width: 100%;
+    border:1px solid white;
+    padding-inline: 0rem 0.5rem;
+}
+
+#série_section,#jeu-section,#type-section{
+    display: grid;
+    gap:6px;
+}
+
+h2{
+   
+    margin-top: 2rem;
+}
+
+.logo_characters{
+    width: 56px;
+    height: 56px;
+   background-color:var(--accent);
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    font-weight: 700;
+    color: black;
+}
+
+h3{
+    font-size: 20px;
+    font-weight: 700;
+}
+p{
+    color: var(--texte-secondaire);
+}
+.characters{
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap:16px;
+    padding:16px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    
+    font-size: 28px;
+  
+}
+.favorito{
+    display: grid;
+    place-items: center;
+      margin-inline-start: auto;
+      border: 1px solid white;
+      padding: 0.1rem 0.5rem;
+      background-color: var(--fond-surface);
+      color: var(--texte-principal);
+      border-radius: 8px;
+      width:44px;
+      height:44px;
+      font-size: 22px;
+      padding: 0;
+      margin-inline-start:auto ;
+}
+
+#Personnages{
+    padding-inline:24px
+}
+
+#characters_placement{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+}
+
+button{
+    cursor: pointer;
+    font-family: inherit;
+}
+
+#page{
+    display: flex;
+    
+    align-items: center;
+    gap: 8px;
+}
+
+#label_page{
+    display: inline;
+}
+
+#page_pagination{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+}
+
+#par-page{
+    width: 72px;
+    min-height: 44px;
+    border-radius: 8px;
+}
+
+#pagination{
+    display: flex;
+    gap:8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-size: 14px;
+    font-weight:600;
+}
+#pagination
+button{
+    background-color: var(--fond-surface);
+    color: var(--texte-principal);
+    border: 1px solid var(--bordure);
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline:12px ;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#pagination #button1{
+    background-color: var(--accent);
+    color: var(--texte-principal);
+}
+#précédent{
+    opacity: 0.5;
+}
+
+.favorito.is-favorite{
+    border-color: var(--accent);
+    color: var(--accent);
 }

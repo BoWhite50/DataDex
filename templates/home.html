@@ -3,57 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>home</title>
+    <title>DataDex — Accueil</title>
     <link rel="stylesheet" href="../static/css/style.css">
 </head>
 <body>
-    <div id="introduction">
-        <h1>Explore le catalogue Smash</h1>
-        <p> Retrouve les combattants, les arènes et leurs attaques. </p>
-         <form>
-            <input type="search" placeholder="Rechercher un combattant.."> 
-            <input type="submit" value="Rechercher">
-        </form>
-    </div>
-    <div id="menu">
-        <a id="perso-link" href="perso">Personnages</a>
-        <a href="arène">Arènes</a>
-        <a href="attaque">Attaques</a>
-    </div>
-    
-    <div id="filtre">
-        <div id="série_section">
-        <label for="série">
-            Série
-        </label>
-        <select name="série" id="série">
-            <option value="toute les licenses">Toutes les licenses</option>
-           <option value="Super Mario">Super Mario</option>
-        </select>
-        </div>
-    
-        <div id="type">
-            <label for="type">
-                type
-            </label>
-            <select name="type" id="type">
-                <option value="toute les licenses">Toutes les licenses</option>
-            <option value="Super Mario">Super Mario</option>
-            </select>
-            
-        </div>
-        <div id="jeu-section">
-            <label for="jeu">
-                jeu
-            </label>
-            <select  name="jeu" id="jeu">
-                <option value="toute les licenses">Toutes les licenses</option>
-            <option value="Super Mario">Super Mario</option>
-            </select>
+    <main>
+        <div id="introduction">
+            <h1>Explore le catalogue Smash</h1>
+            <p>Retrouve les combattants, les arènes et leurs attaques.</p>
+
+            <form>
+                <input
+                    type="search"
+                    name="q"
+                    aria-label="Rechercher un combattant"
+                    placeholder="Rechercher un combattant…"
+                >
+                <input type="submit" value="Rechercher">
+            </form>
         </div>
 
-    </div>
-   
-    
+        <nav id="menu" aria-label="Collections">
+            <a id="perso-link" href="perso" aria-current="page">Personnages</a>
+            <a href="arène">Arènes</a>
+            <a href="attaque">Attaques</a>
+        </nav>
+
+        <div id="filtre">
+            <div id="série_section">
+                <label for="série">Série</label>
+                <select name="série" id="série">
+                    <option value="">Toutes les séries</option>
+                    <option value="Super Mario">Super Mario</option>
+                </select>
+            </div>
+
+            <div id="type-section">
+                <label for="type">Type</label>
+                <select name="type" id="type">
+                    <option value="">Tous les types</option>
+                </select>
+            </div>
+
+            <div id="jeu-section">
+                <label for="jeu">Jeu</label>
+                <select name="jeu" id="jeu">
+                    <option value="">Tous les jeux</option>
+                    <option value="Super Mario Bros.">Super Mario Bros.</option>
+                </select>
+            </div>
+        </div>
+
+        <section id="Personnages">
+            <h2>Personnages</h2>
+
+            <div id="characters_placement">
+                <article class="characters">
+                    <div class="logo_characters" aria-hidden="true">M</div>
+                    <div class="information">
+                        <h3>Mario</h3>
+                        <p>Super Mario</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="favorito"
+                        aria-label="Ajouter Mario aux favoris"
+                    >☆</button>
+                </article>
+
+                <article class="characters">
+                    <div class="logo_characters" aria-hidden="true">P</div>
+                    <div class="information">
+                        <h3>Peach</h3>
+                        <p>Super Mario</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="favorito"
+                        aria-label="Ajouter Peach aux favoris"
+                    >☆</button>
+                </article>
+
+                <article class="characters">
+                    <div class="logo_characters" aria-hidden="true">L</div>
+                    <div class="information">
+                        <h3>Luigi</h3>
+                        <p>Super Mario</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="favorito is-favorite"
+                        aria-label="Retirer Luigi des favoris"
+                    >★</button>
+                </article>
+            </div>
+
+            <div id="page_pagination">
+                <div id="page">
+                    <label for="par-page" id="label_page">Par page</label>
+                    <select id="par-page" name="par-page">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+
+                <nav id="pagination" aria-label="Pagination">
+                    <button type="button" id="précédent" disabled>Précédent</button>
+                    <button type="button" id="button1" aria-current="page">1</button>
+                    <button type="button" id="button2">2</button>
+                    <button type="button" id="button3">3</button>
+                    <button type="button" id="buttonsuivant">Suivant</button>
+                </nav>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
