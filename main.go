@@ -5,24 +5,31 @@ import (
 	"net/http"
 
 	"smash-datadex/api"
-	"smash-datadex/models"
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Hello DataDex")
 
-	var characters []models.Character
-
-	err := api.FetchJSON(api.BaseURL+"/characters", characters)
-
+	// Test temporaire des 3 endpoints
+	fighters, err := api.GetAllFighters()
 	if err != nil {
-		fmt.Fprintln(w, "Erreur :", err)
+		fmt.Fprintln(w, "Erreur fighters :", err)
+		return
+	}
+	stages, err := api.GetAllStages()
+	if err != nil {
+		fmt.Fprintln(w, "Erreur stages :", err)
+		return
+	}
+	items, err := api.GetAllItems()
+	if err != nil {
+		fmt.Fprintln(w, "Erreur items :", err)
 		return
 	}
 
-	fmt.Fprintln(w, "Nombre de personnages :", len(characters))
-	fmt.Fprintln(w, "Premier personnage :", characters[0].DisplayName)
-	return
+	fmt.Fprintln(w, "Fighters :", len(fighters)) // attendu : 86
+	fmt.Fprintln(w, "Stages :", len(stages))     // attendu : 115
+	fmt.Fprintln(w, "Items :", len(items))       // attendu : 87
 }
 
 func main() {

@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-const BaseURL = "https://api.smashultimate.ca"
+const BaseURL = "https://smash-ultimate-api.vercel.app/beta"
 
 var client = http.Client{Timeout: 15 * time.Second}
 
