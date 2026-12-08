@@ -263,3 +263,30 @@ button{
     border-color: var(--accent);
     color: var(--accent);
 }
+
+.fiche-personnage{
+    padding-block: 32px;
+    padding-inline: 24px;
+
+}
+
+.carte-attaque{
+    padding: 16px;
+    border-radius: 8px;
+    background-color: var(--fond-surface);
+    border: 1px solid var(--bordure);
+    margin-top: 12px;
+    	margin-top:12px;
+}
+
+#retour{
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--accent);
+}
+
+#arènes-section{
+    display: grid;
+    grid-template-columns: 1fr 1fr ;
+    gap: 1rem;
+}
