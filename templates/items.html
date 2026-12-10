@@ -4,44 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Objets | DataDex</title>
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    {{template "header" .}}
+
     <main id="arène_main">
-        <a id="retour" href="home.html">← Retour au catalogue</a>
+        <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Objets</h1>
 
+        <form id="recherche-objets" action="/items" method="get">
+            <input
+                type="search"
+                name="q"
+                value="{{.Q}}"
+                aria-label="Rechercher un objet"
+                placeholder="Rechercher un objet…"
+            >
+            <input type="submit" value="Rechercher">
+        </form>
+
+        <div id="filtre">
+            <div id="série_section">
+                <label for="serie">Série</label>
+                <select id="serie" name="serie" form="recherche-objets">
+                    <option value="">Toutes les séries</option>
+                    {{range .Series}}
+                        <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
+                    {{end}}
+                </select>
+            </div>
+
+            <div id="type-section">
+                <label for="type">Type</label>
+                <select id="type" name="type" form="recherche-objets">
+                    <option value="">Tous les types</option>
+                    {{range .Types}}
+                        <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
+                    {{end}}
+                </select>
+            </div>
+
+            <div id="jeu-section">
+                <label for="poids">Poids</label>
+                <select id="poids" name="poids" form="recherche-objets">
+                    <option value="">Tous les poids</option>
+                    <option value="lourd" {{if eq .Poids "lourd"}}selected{{end}}>Lourd</option>
+                    <option value="non-lourd" {{if eq .Poids "non-lourd"}}selected{{end}}>Non lourd</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" form="recherche-objets">Appliquer les filtres</button>
+
         <div id="arènes-section">
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">B</div>
-
-                <div class="information">
-                    <h2 class="stages_title">Bob-omb</h2>
-                    <p>Objet explosif</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="favorito"
-                    aria-label="Ajouter Bob-omb aux favoris"
-                >☆</button>
-            </article>
-
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">É</div>
-
-                <div class="information">
-                    <h2 class="stages_title">Épée laser</h2>
-                    <p>Arme de mêlée</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="favorito"
-                    aria-label="Ajouter Épée laser aux favoris"
-                >☆</button>
-            </article>
+            {{range .Items}}
+                <article class="characters">
+                    <div class="logo_characters" aria-hidden="true">O</div>
+                    <div class="information">
+                        <h2 class="stages_title">{{.Name}}</h2>
+                        <p>{{.Series}}</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="favorito"
+                        aria-label="Ajouter {{.Name}} aux favoris"
+                    >☆</button>
+                </article>
+            {{else}}
+                <p>Aucun objet ne correspond à ta recherche.</p>
+            {{end}}
         </div>
     </main>
+
+    {{template "footer" .}}
 </body>
 </html>

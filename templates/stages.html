@@ -12,6 +12,50 @@
     <main id="arène_main">
         <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Arènes</h1>
+        <form id="recherche-arenes" action="/stages" method="get">
+    <input
+        type="search"
+        name="q"
+        value="{{.Q}}"
+        aria-label="Rechercher une arène"
+        placeholder="Rechercher une arène…"
+    >
+    <input type="submit" value="Rechercher">
+</form>
+
+<div id="filtre">
+    <div id="série_section">
+        <label for="serie">Série</label>
+        <select id="serie" name="serie" form="recherche-arenes">
+            <option value="">Toutes les séries</option>
+            {{range .Series}}
+                <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div id="type-section">
+        <label for="disponibilite">Disponibilité</label>
+        <select id="disponibilite" name="disponibilite" form="recherche-arenes">
+            <option value="">Toutes les disponibilités</option>
+            {{range .Disponibilites}}
+                <option value="{{.}}" {{if eq . $.Disponibilite}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div id="jeu-section">
+        <label for="jeu">Autres jeux Smash</label>
+        <select id="jeu" name="jeu" form="recherche-arenes">
+            <option value="">Tous les jeux</option>
+            {{range .Jeux}}
+                <option value="{{.}}" {{if eq . $.Jeu}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+    </div>
+</div>
+
+<button type="submit" form="recherche-arenes">Appliquer les filtres</button>
 
         <div id="arènes-section">
             {{range .Stages}}
