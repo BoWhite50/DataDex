@@ -87,11 +87,19 @@
                             <p>{{.Series}}</p>
                         </div>
 
-                        <button
-                            type="button"
-                            class="favorito"
-                            aria-label="Ajouter {{.Name}} aux favoris"
-                        >☆</button>
+                       {{$key := printf "fighter:%s" .Slug}}
+<form class="favorito" action="/favorites/toggle" method="post">
+    <input type="hidden" name="key" value="{{$key}}">
+    <input type="hidden" name="return" value="{{$.ReturnTo}}">
+
+    {{if index $.FavoriteKeys $key}}
+        <button type="submit" class="favorito is-favorite"
+                aria-label="Retirer {{.Name}} des favoris">★</button>
+    {{else}}
+        <button type="submit" class="favorito"
+                aria-label="Ajouter {{.Name}} aux favoris">☆</button>
+    {{end}}
+</form>
                     </article>
                 {{else}}
                     <p>Aucun combattant ne correspond à ta recherche.</p>

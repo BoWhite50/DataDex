@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "Key": "fighter:samus",
+    "Name": "Samus",
+    "Series": "Metroid",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=samus"
+  },
+  {
+    "Key": "fighter:peach",
+    "Name": "Peach",
+    "Series": "Mario",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=peach"
+  },
+  {
+    "Key": "fighter:donkey-kong",
+    "Name": "Donkey Kong",
+    "Series": "Donkey Kong",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=donkey-kong"
+  },
+  {
+    "Key": "fighter:dark-samus",
+    "Name": "Dark Samus",
+    "Series": "Metroid",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=dark-samus"
+  },
+  {
+    "Key": "fighter:ness",
+    "Name": "Ness",
+    "Series": "EarthBound",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=ness"
+  },
+  {
+    "Key": "fighter:captain-falcon",
+    "Name": "Captain Falcon",
+    "Series": "F-Zero",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=captain-falcon"
+  }
+]
