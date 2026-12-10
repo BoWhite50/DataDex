@@ -77,12 +77,16 @@
                 
             <div id="page_pagination">
                 <div id="page">
-                    <label for="par-page" id="label_page">Par page</label>
-                    <select id="par-page" name="par-page">
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                        <option value="30">30</option>
-                    </select>
+                    <form id="page" action="/" method="get">
+    <label for="par-page" id="label_page">Par page</label>
+    <select id="par-page" name="par-page">
+        <option value="9" {{if eq .par_page 9}}selected{{end}}>9</option>
+        <option value="18" {{if eq .par_page 18}}selected{{end}}>18</option>
+        <option value="27" {{if eq .par_page 27}}selected{{end}}>27</option>
+        <option value="86" {{if eq .par_page all}}selected{{end}}>tout</option>
+    </select>
+    <button type="submit">Appliquer</button>
+</form>
                 </div>
 
                 <nav id="pagination" aria-label="Pagination">

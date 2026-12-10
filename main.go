@@ -19,10 +19,14 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 if err != nil || numPage < 1 {
     numPage = 1
 }
+parPage, err := strconv.Atoi(r.URL.Query().Get("par-page"))
+if err != nil || (parPage != 9 && parPage != 18 && parPage != 27 && parPage != 86) {
+    parPage = 9
+}
 	
 data := make(map[string]any)
 
-taillePage := 9
+taillePage := parPage
 total := len(fighters)
 
 totalPages := total / taillePage
@@ -37,14 +41,17 @@ fin := min(debut + taillePage, total)
 
 data["Fighters"] = fighters[debut:fin]
 data["current_page"]= numPage
+data["par_page"] = parPage
 data["past_page"]= numPage-1
 data["next_page"]= numPage+1
 data["has_previous"] = numPage > 1
 data["has_next"] = numPage < totalPages
 	page, err := template.ParseFiles("templates/home.html", "templates/layout.html")
-	if err != nil{
-		panic(err)
-	}
+	if err != nil {
+    fmt.Println("Erreur de chargement des templates :", err)
+    http.Error(w, "Impossible de charger la page", http.StatusInternalServerError)
+    return
+}
 
 	page.ExecuteTemplate(w,"home.html",data)
 
