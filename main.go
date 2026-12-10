@@ -6,6 +6,10 @@ import (
 	"strconv"
 	"smash-datadex/api"
 	"html/template"
+	"strings"
+	"smash-datadex/models"
+	"slices"
+
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -23,6 +27,29 @@ parPage, err := strconv.Atoi(r.URL.Query().Get("par-page"))
 if err != nil || (parPage != 9 && parPage != 18 && parPage != 27 && parPage != 86) {
     parPage = 9
 }
+query := r.URL.Query()
+serie := query.Get("serie")
+disponibilite := query.Get("disponibilite")
+jeu := query.Get("jeu")
+search := strings.ToLower(strings.TrimSpace(query.Get("q")))
+
+var resultats []models.Fighter
+
+for _, fighter := range fighters {
+    nomCorrespond := strings.Contains(strings.ToLower(fighter.Name), search)
+    serieCorrespond := serie == "" || strings.EqualFold(fighter.Series, serie)
+    disponibiliteCorrespond := disponibilite == "" || strings.EqualFold(fighter.Availability, disponibilite)
+    jeuCorrespond := jeu == "" || slices.Contains(fighter.AlsoAppearsIn, jeu)
+
+    if nomCorrespond && serieCorrespond && disponibiliteCorrespond && jeuCorrespond {
+        resultats = append(resultats, fighter)
+    }
+}
+
+fighters = resultats
+
+
+
 	
 data := make(map[string]any)
 
@@ -43,6 +70,10 @@ data["Fighters"] = fighters[debut:fin]
 data["current_page"]= numPage
 data["par_page"] = parPage
 data["past_page"]= numPage-1
+data["q"] = strings.TrimSpace(query.Get("q"))
+data["serie"] = serie
+data["disponibilite"] = disponibilite
+data["jeu"] = jeu
 data["next_page"]= numPage+1
 data["has_previous"] = numPage > 1
 data["has_next"] = numPage < totalPages
