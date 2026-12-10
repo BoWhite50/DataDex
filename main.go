@@ -12,6 +12,28 @@ import (
 
 )
 
+
+func stagesHandler(w http.ResponseWriter, r *http.Request) {
+    stages, err := api.GetAllStages()
+    if err != nil {
+        fmt.Println("Erreur de récupération des arènes :", err)
+        http.Error(w, "Impossible de récupérer les arènes", http.StatusBadGateway)
+        return
+    }
+
+    page, err := template.ParseFiles("templates/stages.html", "templates/layout.html")
+    if err != nil {
+        fmt.Println("Erreur de chargement des templates :", err)
+        http.Error(w, "Impossible de charger la page", http.StatusInternalServerError)
+        return
+    }
+
+    data := map[string]any{"Stages": stages}
+    if err := page.ExecuteTemplate(w, "stages.html", data); err != nil {
+        fmt.Println("Erreur d'affichage des arènes :", err)
+    }
+
+}
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	// Test temporaire des 3 endpoints
 	fighters, err := api.GetAllFighters()
@@ -47,9 +69,6 @@ for _, fighter := range fighters {
 }
 
 fighters = resultats
-
-
-
 	
 data := make(map[string]any)
 
@@ -88,11 +107,13 @@ data["has_next"] = numPage < totalPages
 
 	
 }
+
+
 func main() {
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	
 	http.HandleFunc("/", homeHandler)
-	
+	http.HandleFunc("/stages", stagesHandler)
 	fmt.Println("Serveur sur http://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
