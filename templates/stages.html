@@ -13,58 +13,52 @@
         <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Arènes</h1>
         <form id="recherche" action="/stages" method="get">
-    <input
-        type="search"
-        name="q"
-        value="{{.Q}}"
-        aria-label="Rechercher par nom ou série"
-        placeholder="Rechercher par nom ou série…"
-    >
-    <input type="submit" value="Rechercher">
-</form>
+            {{template "search" .Q}}
+            <div id="filtre">
+                <div>
+                    <label for="serie">Série</label>
+                    <select id="serie" name="serie">
+                        <option value="">Toutes les séries</option>
+                        {{range .Series}}
+                            <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
+                        {{end}}
+                    </select>
+                </div>
 
-<div id="filtre">
-    <div id="série_section">
-        <label for="serie">Série</label>
-        <select id="serie" name="serie" form="recherche">
-            <option value="">Toutes les séries</option>
-            {{range .Series}}
-                <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
-            {{end}}
-        </select>
-    </div>
+                <div>
+                    <label for="disponibilite">Disponibilité</label>
+                    <select id="disponibilite" name="disponibilite">
+                        <option value="">Toutes les disponibilités</option>
+                        {{range .Disponibilites}}
+                            <option value="{{.}}" {{if eq . $.Disponibilite}}selected{{end}}>{{.}}</option>
+                        {{end}}
+                    </select>
+                </div>
 
-    <div id="type-section">
-        <label for="disponibilite">Disponibilité</label>
-        <select id="disponibilite" name="disponibilite" form="recherche">
-            <option value="">Toutes les disponibilités</option>
-            {{range .Disponibilites}}
-                <option value="{{.}}" {{if eq . $.Disponibilite}}selected{{end}}>{{.}}</option>
-            {{end}}
-        </select>
-    </div>
-
-    <div id="jeu-section">
-        <label for="jeu">Autres jeux Smash</label>
-        <select id="jeu" name="jeu" form="recherche">
-            <option value="">Tous les jeux</option>
-            {{range .Jeux}}
-                <option value="{{.}}" {{if eq . $.Jeu}}selected{{end}}>{{.}}</option>
-            {{end}}
-        </select>
-    </div>
-</div>
-
-<button type="submit" form="recherche">Appliquer les filtres</button>
+                <div>
+                    <label for="jeu">Autres jeux Smash</label>
+                    <select id="jeu" name="jeu">
+                        <option value="">Tous les jeux</option>
+                        {{range .Jeux}}
+                            <option value="{{.}}" {{if eq . $.Jeu}}selected{{end}}>{{.}}</option>
+                        {{end}}
+                    </select>
+                </div>
+                {{template "page-size" .Pagination}}
+            </div>
+        </form>
 
         <div id="arènes-section">
             {{range .Stages}}
                 <article class="characters">
-                    <div class="logo_characters" aria-hidden="true">A</div>
+                    {{with .Image}}
+                        <img class="catalog-image stage-image" src="{{.}}" alt="" width="136" height="80" loading="lazy">
+                    {{end}}
 
                     <div class="information">
                         <h2 class="stages_title"><a href="/stage?id={{.ID}}">{{.Name}}</a></h2>
                         <p>{{.Series}}</p>
+                        {{if .Availability}}<p class="card-meta">{{.Availability}}</p>{{end}}
                     </div>
 
                     {{$key := printf "stage:%d" .ID}}

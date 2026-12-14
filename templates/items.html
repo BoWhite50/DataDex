@@ -14,56 +14,51 @@
         <h1>Objets</h1>
 
         <form id="recherche" action="/items" method="get">
-            <input
-                type="search"
-                name="q"
-                value="{{.Q}}"
-                aria-label="Rechercher par nom ou série"
-                placeholder="Rechercher par nom ou série…"
-            >
-            <input type="submit" value="Rechercher">
+            {{template "search" .Q}}
+            <div id="filtre">
+                <div>
+                    <label for="serie">Série</label>
+                    <select id="serie" name="serie">
+                        <option value="">Toutes les séries</option>
+                        {{range .Series}}
+                            <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
+                        {{end}}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option value="">Tous les types</option>
+                        {{range .Types}}
+                            <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
+                        {{end}}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="poids">Poids</label>
+                    <select id="poids" name="poids">
+                        <option value="">Tous les poids</option>
+                        <option value="lourd" {{if eq .Poids "lourd"}}selected{{end}}>Lourd</option>
+                        <option value="non-lourd" {{if eq .Poids "non-lourd"}}selected{{end}}>Non lourd</option>
+                    </select>
+                </div>
+                {{template "page-size" .Pagination}}
+            </div>
         </form>
-
-        <div id="filtre">
-            <div id="série_section">
-                <label for="serie">Série</label>
-                <select id="serie" name="serie" form="recherche">
-                    <option value="">Toutes les séries</option>
-                    {{range .Series}}
-                        <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
-                    {{end}}
-                </select>
-            </div>
-
-            <div id="type-section">
-                <label for="type">Type</label>
-                <select id="type" name="type" form="recherche">
-                    <option value="">Tous les types</option>
-                    {{range .Types}}
-                        <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
-                    {{end}}
-                </select>
-            </div>
-
-            <div id="jeu-section">
-                <label for="poids">Poids</label>
-                <select id="poids" name="poids" form="recherche">
-                    <option value="">Tous les poids</option>
-                    <option value="lourd" {{if eq .Poids "lourd"}}selected{{end}}>Lourd</option>
-                    <option value="non-lourd" {{if eq .Poids "non-lourd"}}selected{{end}}>Non lourd</option>
-                </select>
-            </div>
-        </div>
-
-        <button type="submit" form="recherche">Appliquer les filtres</button>
 
         <div id="arènes-section">
             {{range .Items}}
                 <article class="characters">
-                    <div class="logo_characters" aria-hidden="true">O</div>
+                    {{with .Image}}
+                        <img class="catalog-image" src="{{.}}" alt="" width="80" height="80" loading="lazy">
+                    {{end}}
                     <div class="information">
                         <h2 class="stages_title"><a href="/item?id={{.ID}}">{{.Name}}</a></h2>
                         <p>{{.Series}}</p>
+                        {{if .Types}}<p class="card-meta">{{range $i, $type := .Types}}{{if $i}} · {{end}}{{$type}}{{end}}</p>{{end}}
+                        {{if .Heavy}}<strong class="weight">Objet lourd</strong>{{end}}
                     </div>
                     {{$key := printf "item:%d" .ID}}
                     <form class="favorite-form" action="/favorites/toggle" method="post">

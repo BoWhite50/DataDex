@@ -1,6 +1,6 @@
 {{define "header"}}
 <header class="flex-container">
-    <a id="data_dex" href="/">Data Dex</a>
+    <a id="data_dex" href="/" aria-label="Data Dex – Accueil">Data Dex</a>
     <nav id="menu" aria-label="Navigation principale">
         <a href="/">Personnages</a>
         <a href="/stages">Arènes</a>
@@ -11,17 +11,40 @@
 </header>
 {{end}}
 
+{{define "search"}}
+<div class="search-row">
+    <input type="search" name="q" value="{{.}}" aria-label="Rechercher par nom ou série"
+           placeholder="Rechercher par nom ou série…">
+    <input type="submit" value="Rechercher">
+</div>
+{{end}}
+
+{{define "page-size"}}
+<div>
+    <label for="par-page">Par page</label>
+    <select id="par-page" name="par-page">
+        {{range .Sizes}}
+            <option value="{{.}}"{{if eq . $.PerPage}} selected{{end}}>{{.}}</option>
+        {{end}}
+    </select>
+</div>
+<button type="submit">Appliquer</button>
+{{end}}
+
+{{define "costumes"}}
+<div class="costumes">
+    {{range .Alts}}
+        {{if .Image}}
+            <a href="{{.Image}}" aria-label="Agrandir ce costume de {{$.Name}}">
+                <img src="{{.Image}}" alt="Costume de {{$.Name}}" width="160" height="160" loading="lazy">
+            </a>
+        {{end}}
+    {{end}}
+</div>
+{{end}}
+
 {{define "pagination"}}
 <div id="page_pagination">
-    <div id="page">
-        <label for="par-page" id="label_page">Par page</label>
-        <select id="par-page" name="par-page" form="recherche">
-            {{range .Sizes}}
-                <option value="{{.}}"{{if eq . $.PerPage}} selected{{end}}>{{.}}</option>
-            {{end}}
-        </select>
-        <button type="submit" form="recherche">Appliquer</button>
-    </div>
     {{if .TotalPages}}
         <nav id="pagination" aria-label="Pagination">
             {{if .PreviousURL}}
