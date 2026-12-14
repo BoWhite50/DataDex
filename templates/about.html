@@ -15,17 +15,33 @@
             les arènes et les objets de Super Smash Bros. Ultimate.</p>
 
         <section>
-            <h2>Questions fréquentes</h2>
-
+            <h2>Retour d’expérience</h2>
             <div class="carte-attaque">
-                <h3>Comment retrouver une fiche ?</h3>
-                <p>Choisis une collection, puis utilise la recherche ou les filtres du catalogue.</p>
+                <h3>Quelle a été notre principale difficulté et comment l'avons-nous surmontée ?</h3>
+                <p>Quand nous avons changé d’API, les fiches ne recevaient plus les mêmes données.
+                    Avant, les images formaient une liste simple. Avec la nouvelle API, chaque costume
+                    possède sa propre image. Nous avons adapté les structures Go et utilisé le premier
+                    costume pour le portrait, en vérifiant que la liste contient au moins un élément.</p>
             </div>
-
             <div class="carte-attaque">
-                <h3>Où retrouver mes favoris ?</h3>
-                <p>Utilise l’étoile d’une carte pour l’ajouter aux favoris,
-                    puis ouvre la page Favoris pour la retrouver.</p>
+                <h3>De quelle fonctionnalité sommes-nous le plus fiers et comment l'avons-nous implémentée ?</h3>
+                <p>Les favoris réunissent les trois collections. L’arène Battlefield et l’objet Smash Ball
+                    portent tous les deux le numéro 1. Nous distinguons donc <code>stage:1</code> et
+                    <code>item:1</code>. Un clic sur l’étoile envoie la clé au serveur, qui met à jour
+                    le fichier JSON et revient à la page filtrée.</p>
+            </div>
+            <div class="carte-attaque">
+                <h3>Qu'avons-nous appris sur les API et sur Go, et quelles ressources nous ont le plus aidés ?</h3>
+                <p>Nous avons appris à distinguer les pages de l’API des pages affichées sur le site.
+                    Pour les arènes, Go récupère les lots de données, applique les filtres et découpe
+                    ensuite les résultats par 10, 20 ou 30. Les réponses JSON de l’API nous ont servi
+                    à définir les champs, et les tests de pagination à vérifier les cas limites.</p>
+            </div>
+            <div class="carte-attaque">
+                <h3>Que ferions-nous différemment si c'était à refaire ?</h3>
+                <p>Nous fixerions dès le départ les noms des champs échangés entre les formulaires
+                    et le serveur. Nous testerions aussi plus tôt le parcours complet, par exemple
+                    chercher une série, passer à la deuxième page puis ajouter un favori sans perdre les filtres.</p>
             </div>
         </section>
     </main>
