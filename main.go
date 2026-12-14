@@ -2,11 +2,10 @@ package main
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
-	"strconv"
 	"smash-datadex/api"
-	"smash-datadex/services"
-  "html/template"
+	"strconv"
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -16,45 +15,44 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	numPage, err := strconv.Atoi(r.URL.Query().Get("page"))
-if err != nil || numPage < 1 {
-    numPage = 1
-}
-	
-data := make(map[string]any)
+	if err != nil || numPage < 1 {
+		numPage = 1
+	}
 
-taillePage := 9
-total := len(fighters)
+	data := make(map[string]any)
 
-totalPages := total / taillePage
-if total % taillePage != 0 {
-    totalPages++
-}
+	taillePage := 9
+	total := len(fighters)
 
-numPage = min(numPage, max(1, totalPages))
+	totalPages := total / taillePage
+	if total%taillePage != 0 {
+		totalPages++
+	}
 
-debut := (numPage - 1) * taillePage
-fin := min(debut + taillePage, total)
+	numPage = min(numPage, max(1, totalPages))
 
-data["Fighters"] = fighters[debut:fin]
-data["current_page"]= numPage
-data["past_page"]= numPage-1
-data["next_page"]= numPage+1
-data["has_previous"] = numPage > 1
-data["has_next"] = numPage < totalPages
+	debut := (numPage - 1) * taillePage
+	fin := min(debut+taillePage, total)
+
+	data["Fighters"] = fighters[debut:fin]
+	data["current_page"] = numPage
+	data["past_page"] = numPage - 1
+	data["next_page"] = numPage + 1
+	data["has_previous"] = numPage > 1
+	data["has_next"] = numPage < totalPages
 	page, err := template.ParseFiles("templates/home.html", "templates/layout.html")
-	if err != nil{
+	if err != nil {
 		panic(err)
 	}
 
-	page.ExecuteTemplate(w,"home.html",data)
+	page.ExecuteTemplate(w, "home.html", data)
 
-	
 }
 func main() {
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
-	
+
 	http.HandleFunc("/", homeHandler)
-	
+
 	if err := api.LoadAll(); err != nil {
 		fmt.Println("Attention, API indisponible au démarrage :", err)
 	}
