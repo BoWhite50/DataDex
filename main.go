@@ -19,6 +19,8 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	// Essaie : http://localhost:8080/?q=mario  puis  ?q=zelda  puis  ?q=xyz
 	query := r.URL.Query().Get("q") // lit le paramètre "q" dans l'URL
 	results := services.SearchFighters(fighters, query)
+	results = services.FilterBySeries(results, r.URL.Query().Get("serie"))
+	results = services.FilterByAvailability(results, r.URL.Query().Get("dispo"))
 
 	fmt.Fprintf(w, "Recherche %q : %d résultat(s)\n\n", query, len(results))
 	if len(results) == 0 {
