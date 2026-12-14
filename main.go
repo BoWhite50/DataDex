@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"smash-datadex/api"
+	"smash-datadex/services"
 	"strconv"
 )
 
@@ -14,6 +15,13 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Erreur :", err)
 		return
 	}
+
+	q := r.URL.Query().Get("q")
+	serie := r.URL.Query().Get("serie")
+	dispo := r.URL.Query().Get("dispo")
+	jeu := r.URL.Query().Get("jeu")
+	fighters = services.FilterFighters(fighters, q, serie, dispo, jeu)
+
 	numPage, err := strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil || numPage < 1 {
 		numPage = 1
@@ -40,6 +48,11 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	data["next_page"] = numPage + 1
 	data["has_previous"] = numPage > 1
 	data["has_next"] = numPage < totalPages
+	data["Total"] = total
+	data["Q"] = q
+	data["Serie"] = serie
+	data["Dispo"] = dispo
+	data["Jeu"] = jeu
 	page, err := template.ParseFiles("templates/home.html", "templates/layout.html")
 	if err != nil {
 		panic(err)
