@@ -20,6 +20,9 @@
             <div class="information">
                 <h1>{{.Entry.Name}}</h1>
                 <p>{{.Entry.Collection}}</p>
+                {{if eq .Entry.Collection "Personnage"}}
+                    <a class="costume-link" href="/?q={{.Entry.Name}}">Retrouver les costumes dans le catalogue</a>
+                {{end}}
             </div>
 
             <form class="favorite-form" action="/favorites/toggle" method="post">

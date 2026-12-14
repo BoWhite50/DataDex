@@ -58,7 +58,7 @@ p{
 #introduction{
     display: grid;
     padding-inline: 24px;
-    padding-block: 40px;
+    padding-top: 40px;
   
     gap: 12px;
 }
@@ -112,13 +112,40 @@ input[type="search"]::placeholder{
     color: var(--texte-sur-accent);
 }
 
-#filtre{
+#recherche {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-    padding-inline: 24px;
-    margin-top: 16px;
+    gap: 16px;
+    margin-top: 20px;
 }
+
+#introduction + #recherche {
+    margin-inline: 24px;
+}
+
+.search-row {
+    display: flex;
+    gap: 12px;
+}
+
+#filtre {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    align-items: end;
+    gap: 12px;
+}
+
+#filtre > div {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+}
+
+#filtre select {
+    min-width: 0;
+    padding-inline: 10px;
+    font: inherit;
+}
+
 select{
     min-height: 44px;
     border-radius:  8px;
@@ -129,25 +156,84 @@ select{
     padding-inline: 0rem 0.5rem;
 }
 
-#série_section,#jeu-section,#type-section{
-    display: grid;
-    gap:6px;
-}
 
 h2{
    
     margin-top: 2rem;
 }
 
-.logo_characters{
-    width: 56px;
-    height: 56px;
-   background-color:var(--accent);
+.catalog-image, .fiche-personnage img {
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.stage-image {
+    width: min(30%, 136px);
+    border-radius: 6px;
+}
+
+.information {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.card-meta, .weight, .costume-link {
+    font-size: 15px;
+}
+
+.weight, .costume-link {
+    color: var(--accent);
+}
+
+.costume-link {
+    display: inline-block;
+    background: transparent;
+    border: 0;
+    padding-block: 5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.costume-panel {
+    width: min(760px, 94vw);
+    max-height: 85vh;
+    margin: auto;
+    padding: 20px;
+    color: var(--texte-principal);
+    background-color: var(--fond-page);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+}
+
+.costume-panel::backdrop {
+    background: rgb(0 0 0 / 65%);
+}
+
+.costume-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.costumes {
     display: grid;
-    place-items: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.costumes a {
+    padding: 8px;
+    background-color: var(--fond-surface);
     border-radius: 8px;
-    font-weight: 700;
-    color: black;
+}
+
+.costumes img {
+    display: block;
+    object-fit: contain;
+    width: 100%;
+    height: 140px;
 }
 
 h3{
@@ -200,24 +286,13 @@ button{
     font-family: inherit;
 }
 
-#page{
-    display: flex;
-    
-    align-items: center;
-    gap: 8px;
-}
-
-#label_page{
-    display: inline;
-}
-
 #page_pagination{
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    margin-top: 16px;
+    margin-block: 16px;
 }
 
 #par-page{
@@ -234,7 +309,7 @@ button{
     font-size: 14px;
     font-weight:600;
 }
-#page button, #pagination a, #pagination button {
+#filtre button, .costume-heading button, #pagination a, #pagination button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -248,7 +323,7 @@ button{
     font-weight: 600;
 }
 
-#page button:hover, #pagination a:hover {
+#filtre button:hover, .costume-heading button:hover, #pagination a:hover, input[type="submit"]:hover {
     background-color: var(--accent-survol);
 }
 #pagination button:disabled {
@@ -276,7 +351,6 @@ button{
     background-color: var(--fond-surface);
     border: 1px solid var(--bordure);
     margin-top: 12px;
-    	margin-top:12px;
 }
 
 #retour{
@@ -311,4 +385,53 @@ button{
 
 .favorite-form {
     margin-inline-start: auto;
+}
+
+@media (max-width: 1050px) {
+    #characters_placement {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    #filtre {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #filtre button {
+        grid-column: 1 / -1;
+    }
+
+    #characters_placement, #arènes-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1 {
+        font-size: 32px;
+        overflow-wrap: anywhere;
+    }
+
+    .characters {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .characters img.catalog-image, .fiche-personnage .characters img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .search-row input[type="submit"] {
+        padding-inline: 10px;
+    }
+}
+
+@media (max-width: 580px) {
+    .costumes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
 }
