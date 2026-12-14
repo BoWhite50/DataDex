@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"strconv"
 	"smash-datadex/api"
-	"html/template"
+	"smash-datadex/services"
+  "html/template"
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
-	// Test temporaire des 3 endpoints
-	fighters, err := api.GetAllFighters()
+	fighters, err := api.Fighters()
 	if err != nil {
-		fmt.Fprintln(w, "Erreur fighters :", err)
+		fmt.Fprintln(w, "Erreur :", err)
 		return
 	}
 	numPage, err := strconv.Atoi(r.URL.Query().Get("page"))
@@ -55,6 +55,10 @@ func main() {
 	
 	http.HandleFunc("/", homeHandler)
 	
+	if err := api.LoadAll(); err != nil {
+		fmt.Println("Attention, API indisponible au démarrage :", err)
+	}
+
 	fmt.Println("Serveur sur http://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
