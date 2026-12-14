@@ -19,18 +19,12 @@
                     type="search"
                     name="q"
                     value="{{.q}}"
-                    aria-label="Rechercher un combattant"
-                    placeholder="Rechercher un combattant…"
+                    aria-label="Rechercher par nom ou série"
+                    placeholder="Rechercher par nom ou série…"
                 >
                 <input type="submit" value="Rechercher">
             </form>
         </div>
-
-        <nav id="menu" aria-label="Collections">
-            <a id="perso-link" href="/" aria-current="page">Personnages</a>
-            <a href="/stages">Arènes</a>
-            <a href="/items">Objets</a>
-        </nav>
 
         <div id="filtre">
             <div id="série_section">
@@ -86,19 +80,19 @@
                             <p>{{.Series}}</p>
                         </div>
 
-                       {{$key := printf "fighter:%s" .Slug}}
-<form class="favorito" action="/favorites/toggle" method="post">
-    <input type="hidden" name="key" value="{{$key}}">
-    <input type="hidden" name="return" value="{{$.ReturnTo}}">
+                        {{$key := printf "fighter:%s" .Slug}}
+                        <form class="favorite-form" action="/favorites/toggle" method="post">
+                            <input type="hidden" name="key" value="{{$key}}">
+                            <input type="hidden" name="return" value="{{$.ReturnTo}}">
 
-    {{if index $.FavoriteKeys $key}}
-        <button type="submit" class="favorito is-favorite"
-                aria-label="Retirer {{.Name}} des favoris">★</button>
-    {{else}}
-        <button type="submit" class="favorito"
-                aria-label="Ajouter {{.Name}} aux favoris">☆</button>
-    {{end}}
-</form>
+                            {{if index $.FavoriteKeys $key}}
+                                <button type="submit" class="favorito is-favorite"
+                                        aria-label="Retirer {{.Name}} des favoris">★</button>
+                            {{else}}
+                                <button type="submit" class="favorito"
+                                        aria-label="Ajouter {{.Name}} aux favoris">☆</button>
+                            {{end}}
+                        </form>
                     </article>
                 {{else}}
                     <p>Aucun combattant ne correspond à ta recherche.</p>

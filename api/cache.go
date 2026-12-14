@@ -6,58 +6,34 @@ import (
 	"smash-datadex/models"
 )
 
-var (
-	mu     sync.Mutex
-	loaded bool
+// Chaque collection est chargée à la première demande. Une panne sur un
+// endpoint ne bloque pas les autres et le prochain appel peut réessayer.
+type collection[T any] struct {
+	mu      sync.Mutex
+	loaded  bool
+	entries []T
+}
 
-	cachedFighters []models.Fighter
-	cachedStages   []models.Stage
-	cachedItems    []models.Item
+func (c *collection[T]) get(fetch func() ([]T, error)) ([]T, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.loaded {
+		entries, err := fetch()
+		if err != nil {
+			return nil, err
+		}
+		c.entries = entries
+		c.loaded = true
+	}
+	return c.entries, nil
+}
+
+var (
+	fighters collection[models.Fighter]
+	stages   collection[models.Stage]
+	items    collection[models.Item]
 )
 
-func LoadAll() error {
-	mu.Lock()
-	defer mu.Unlock()
-
-	if loaded {
-		return nil
-	}
-
-	fighters, err := GetAllFighters()
-	if err != nil {
-		return err
-	}
-	stages, err := GetAllStages()
-	if err != nil {
-		return err
-	}
-	items, err := GetAllItems()
-	if err != nil {
-		return err
-	}
-
-	cachedFighters, cachedStages, cachedItems = fighters, stages, items
-	loaded = true
-	return nil
-}
-
-func Fighters() ([]models.Fighter, error) {
-	if err := LoadAll(); err != nil {
-		return nil, err
-	}
-	return cachedFighters, nil
-}
-
-func Stages() ([]models.Stage, error) {
-	if err := LoadAll(); err != nil {
-		return nil, err
-	}
-	return cachedStages, nil
-}
-
-func Items() ([]models.Item, error) {
-	if err := LoadAll(); err != nil {
-		return nil, err
-	}
-	return cachedItems, nil
-}
+func Fighters() ([]models.Fighter, error) { return fighters.get(GetAllFighters) }
+func Stages() ([]models.Stage, error)     { return stages.get(GetAllStages) }
+func Items() ([]models.Item, error)       { return items.get(GetAllItems) }

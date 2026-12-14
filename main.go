@@ -1,163 +1,21 @@
 package main
 
 import (
-	"bytes"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"html/template"
 	"log"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
 	"slices"
-	"smash-datadex/api"
-	"smash-datadex/models"
 	"strconv"
 	"strings"
-	"sync"
+
+	"smash-datadex/api"
+	"smash-datadex/handlers"
+	"smash-datadex/models"
+	"smash-datadex/services"
 )
 
-const favoritesFile = "data/favorites.json"
-
-var favoritesMu sync.Mutex
-
-type catalogEntry struct {
-	Key          string
-	Name         string
-	Series       string
-	Collection   string
-	URL          string
-	Image        string
-	Availability string
-	OtherGames   string
-	Types        string
-	Weight       string
-}
-
-type favoriteEntry struct {
-	Key        string
-	Name       string
-	Series     string
-	Collection string
-	URL        string
-}
-
-func findEntry(key string) (catalogEntry, bool, error) {
-	kind, id, ok := strings.Cut(key, ":")
-	if !ok || id == "" {
-		return catalogEntry{}, false, nil
-	}
-
-	switch kind {
-	case "fighter":
-		fighters, err := api.GetAllFighters()
-		if err != nil {
-			return catalogEntry{}, false, err
-		}
-		for _, fighter := range fighters {
-			if fighter.Slug == id {
-				entry := catalogEntry{
-					Key:          key,
-					Name:         fighter.Name,
-					Series:       fighter.Series,
-					Collection:   "Personnage",
-					URL:          "/fighter?slug=" + url.QueryEscape(id),
-					Availability: fighter.Availability,
-					OtherGames:   strings.Join(fighter.AlsoAppearsIn, ", "),
-				}
-				if len(fighter.Alts) > 0 {
-					entry.Image = fighter.Alts[0].Image
-				}
-				return entry, true, nil
-			}
-		}
-
-	case "stage":
-		stages, err := api.GetAllStages()
-		if err != nil {
-			return catalogEntry{}, false, err
-		}
-		for _, stage := range stages {
-			if fmt.Sprint(stage.ID) == id {
-				return catalogEntry{
-					Key:          key,
-					Name:         stage.Name,
-					Series:       stage.Series,
-					Collection:   "Arène",
-					URL:          "/stage?id=" + id,
-					Image:        stage.Image,
-					Availability: stage.Availability,
-					OtherGames:   strings.Join(stage.AlsoAppearsIn, ", "),
-				}, true, nil
-			}
-		}
-
-	case "item":
-		items, err := api.GetAllItems()
-		if err != nil {
-			return catalogEntry{}, false, err
-		}
-		for _, item := range items {
-			if fmt.Sprint(item.ID) == id {
-				weight := "Non lourd"
-				if item.Heavy {
-					weight = "Lourd"
-				}
-
-				return catalogEntry{
-					Key:        key,
-					Name:       item.Name,
-					Series:     item.Series,
-					Collection: "Objet",
-					URL:        "/item?id=" + id,
-					Image:      item.Image,
-					Types:      strings.Join(item.Types, ", "),
-					Weight:     weight,
-				}, true, nil
-			}
-		}
-	}
-
-	return catalogEntry{}, false, nil
-}
-
-func loadFavorites() ([]favoriteEntry, error) {
-	content, err := os.ReadFile(favoritesFile)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	var favorites []favoriteEntry
-	if err := json.Unmarshal(content, &favorites); err != nil {
-		return nil, err
-	}
-	return favorites, nil
-}
-
-func saveFavorites(favorites []favoriteEntry) error {
-	file, err := os.CreateTemp(filepath.Dir(favoritesFile), "favorites-*.json")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(file.Name())
-
-	encoder := json.NewEncoder(file)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(favorites); err != nil {
-		file.Close()
-		return err
-	}
-	if err := file.Close(); err != nil {
-		return err
-	}
-
-	return os.Rename(file.Name(), favoritesFile)
-}
+var favoriteStore = services.FavoritesStore{Path: "data/favorites.json"}
 
 func renderCatalogPage(
 	w http.ResponseWriter,
@@ -165,12 +23,10 @@ func renderCatalogPage(
 	filename string,
 	data map[string]any,
 ) {
-	favoritesMu.Lock()
-	favorites, err := loadFavorites()
-	favoritesMu.Unlock()
+	favorites, err := favoriteStore.Load()
 	if err != nil {
 		log.Println("Lecture des favoris :", err)
-		http.Error(w, "Impossible de lire les favoris", http.StatusInternalServerError)
+		handlers.RenderError(w, http.StatusInternalServerError, "Impossible de lire les favoris")
 		return
 	}
 
@@ -183,7 +39,7 @@ func renderCatalogPage(
 	data["FavoriteKeys"] = favoriteKeys
 	data["ReturnTo"] = r.URL.RequestURI()
 
-	renderPage(w, filename, data)
+	handlers.RenderPage(w, filename, data)
 }
 
 func favoritesHandler(w http.ResponseWriter, r *http.Request) {
@@ -192,14 +48,14 @@ func favoritesHandler(w http.ResponseWriter, r *http.Request) {
 
 func detailHandler(kind, parameter string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		entry, found, err := findEntry(kind + ":" + r.URL.Query().Get(parameter))
+		entry, found, err := services.FindEntry(kind + ":" + r.URL.Query().Get(parameter))
 		if err != nil {
 			log.Println("Chargement de la fiche :", err)
-			http.Error(w, "Impossible de charger la fiche", http.StatusBadGateway)
+			handlers.RenderError(w, http.StatusBadGateway, "Impossible de charger la fiche")
 			return
 		}
 		if !found {
-			http.NotFound(w, r)
+			handlers.RenderError(w, http.StatusNotFound, "Cette ressource est introuvable.")
 			return
 		}
 
@@ -208,56 +64,36 @@ func detailHandler(kind, parameter string) http.HandlerFunc {
 }
 
 func toggleFavoriteHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", "POST")
+		handlers.RenderError(w, http.StatusMethodNotAllowed, "Utilise une étoile pour modifier les favoris.")
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "Formulaire invalide", http.StatusBadRequest)
+		handlers.RenderError(w, http.StatusBadRequest, "Formulaire invalide")
 		return
 	}
 
 	key := r.PostForm.Get("key")
-	entry, found, err := findEntry(key)
+	entry, found, err := services.FindEntry(key)
 	if err != nil {
 		log.Println("Vérification du favori :", err)
-		http.Error(w, "Impossible de vérifier le favori", http.StatusBadGateway)
+		handlers.RenderError(w, http.StatusBadGateway, "Impossible de vérifier le favori")
 		return
 	}
 	if !found {
-		http.NotFound(w, r)
+		handlers.RenderError(w, http.StatusNotFound, "Cette ressource est introuvable.")
 		return
 	}
 
-	if err := toggleFavorite(entry); err != nil {
+	if err := favoriteStore.Toggle(entry); err != nil {
 		log.Println("Enregistrement des favoris :", err)
-		http.Error(w, "Impossible de modifier les favoris", http.StatusInternalServerError)
+		handlers.RenderError(w, http.StatusInternalServerError, "Impossible de modifier les favoris")
 		return
 	}
 
 	http.Redirect(w, r, favoriteReturnURL(r.PostForm.Get("return")), http.StatusSeeOther)
-}
-
-func toggleFavorite(entry catalogEntry) error {
-	favoritesMu.Lock()
-	defer favoritesMu.Unlock()
-
-	favorites, err := loadFavorites()
-	if err != nil {
-		return err
-	}
-
-	for i, favorite := range favorites {
-		if favorite.Key == entry.Key {
-			return saveFavorites(append(favorites[:i], favorites[i+1:]...))
-		}
-	}
-
-	favorites = append(favorites, favoriteEntry{
-		Key:        entry.Key,
-		Name:       entry.Name,
-		Series:     entry.Series,
-		Collection: entry.Collection,
-		URL:        entry.URL,
-	})
-	return saveFavorites(favorites)
 }
 
 func favoriteReturnURL(value string) string {
@@ -316,31 +152,20 @@ func paginate[T any](results []T, u *url.URL) ([]T, pagination) {
 }
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
-	fighters, err := api.GetAllFighters()
+	fighters, err := api.Fighters()
 	if err != nil {
 		fmt.Println("Erreur de récupération des combattants :", err)
-		http.Error(w, "Impossible de récupérer les combattants", http.StatusBadGateway)
+		handlers.RenderError(w, http.StatusBadGateway, "Impossible de récupérer les combattants")
 		return
 	}
 
 	query := r.URL.Query()
 	search := strings.TrimSpace(query.Get("q"))
-	recherche := strings.ToLower(search)
 	serie := query.Get("serie")
 	disponibilite := query.Get("disponibilite")
 	jeu := query.Get("jeu")
 
-	var resultats []models.Fighter
-	for _, fighter := range fighters {
-		nomCorrespond := strings.Contains(strings.ToLower(fighter.Name), recherche)
-		serieCorrespond := serie == "" || strings.EqualFold(fighter.Series, serie)
-		disponibiliteCorrespond := disponibilite == "" || strings.EqualFold(fighter.Availability, disponibilite)
-		jeuCorrespond := jeu == "" || slices.Contains(fighter.AlsoAppearsIn, jeu)
-
-		if nomCorrespond && serieCorrespond && disponibiliteCorrespond && jeuCorrespond {
-			resultats = append(resultats, fighter)
-		}
-	}
+	resultats := services.FilterFighters(fighters, search, serie, disponibilite, jeu)
 
 	page, nav := paginate(resultats, r.URL)
 	data := map[string]any{
@@ -356,10 +181,10 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func itemsHandler(w http.ResponseWriter, r *http.Request) {
-	items, err := api.GetAllItems()
+	items, err := api.Items()
 	if err != nil {
 		fmt.Println("Erreur de récupération des objets :", err)
-		http.Error(w, "Impossible de récupérer les objets", http.StatusBadGateway)
+		handlers.RenderError(w, http.StatusBadGateway, "Impossible de récupérer les objets")
 		return
 	}
 
@@ -386,12 +211,12 @@ func itemsHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		nomCorrespond := strings.Contains(strings.ToLower(item.Name), recherche)
+		rechercheOK := strings.Contains(strings.ToLower(item.Name), recherche) || strings.Contains(strings.ToLower(item.Series), recherche)
 		serieCorrespond := serie == "" || item.Series == serie
 		typeCorrespond := typeObjet == "" || slices.Contains(item.Types, typeObjet)
 		poidsCorrespond := poids == "" || item.Heavy == (poids == "lourd")
 
-		if nomCorrespond && serieCorrespond && typeCorrespond && poidsCorrespond {
+		if rechercheOK && serieCorrespond && typeCorrespond && poidsCorrespond {
 			resultats = append(resultats, item)
 		}
 	}
@@ -415,10 +240,10 @@ func itemsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func stagesHandler(w http.ResponseWriter, r *http.Request) {
-	stages, err := api.GetAllStages()
+	stages, err := api.Stages()
 	if err != nil {
 		fmt.Println("Erreur de récupération des arènes :", err)
-		http.Error(w, "Impossible de récupérer les arènes", http.StatusBadGateway)
+		handlers.RenderError(w, http.StatusBadGateway, "Impossible de récupérer les arènes")
 		return
 	}
 
@@ -445,12 +270,12 @@ func stagesHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		nomCorrespond := strings.Contains(strings.ToLower(stage.Name), recherche)
+		rechercheOK := strings.Contains(strings.ToLower(stage.Name), recherche) || strings.Contains(strings.ToLower(stage.Series), recherche)
 		serieCorrespond := serie == "" || stage.Series == serie
 		disponibiliteCorrespond := disponibilite == "" || stage.Availability == disponibilite
 		jeuCorrespond := jeu == "" || slices.Contains(stage.AlsoAppearsIn, jeu)
 
-		if nomCorrespond && serieCorrespond && disponibiliteCorrespond && jeuCorrespond {
+		if rechercheOK && serieCorrespond && disponibiliteCorrespond && jeuCorrespond {
 			resultats = append(resultats, stage)
 		}
 	}
@@ -475,40 +300,29 @@ func stagesHandler(w http.ResponseWriter, r *http.Request) {
 	renderCatalogPage(w, r, "stages.html", data)
 }
 
-func renderPage(w http.ResponseWriter, filename string, data map[string]any) {
-	page, err := template.ParseFiles("templates/"+filename, "templates/layout.html")
-	if err != nil {
-		fmt.Println("Erreur de chargement des templates :", err)
-		http.Error(w, "Impossible de charger la page", http.StatusInternalServerError)
-		return
-	}
-
-	var html bytes.Buffer
-	if err := page.ExecuteTemplate(&html, filename, data); err != nil {
-		fmt.Println("Erreur d'affichage du template :", err)
-		http.Error(w, "Impossible d'afficher la page", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if _, err := html.WriteTo(w); err != nil {
-		fmt.Println("Erreur d'envoi de la page :", err)
-	}
-
+func routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.HandleFunc("GET /{$}", homeHandler)
+	mux.HandleFunc("GET /stages", stagesHandler)
+	mux.HandleFunc("GET /items", itemsHandler)
+	mux.HandleFunc("GET /fighter", detailHandler("fighter", "slug"))
+	mux.HandleFunc("GET /stage", detailHandler("stage", "id"))
+	mux.HandleFunc("GET /item", detailHandler("item", "id"))
+	mux.HandleFunc("GET /favorites", favoritesHandler)
+	mux.HandleFunc("/favorites/toggle", toggleFavoriteHandler)
+	mux.HandleFunc("GET /about", func(w http.ResponseWriter, r *http.Request) {
+		handlers.RenderPage(w, "about.html", nil)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		handlers.RenderError(w, http.StatusNotFound, "Cette adresse ne correspond à aucune page de DataDex.")
+	})
+	return mux
 }
 
 func main() {
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/stages", stagesHandler)
-	http.HandleFunc("/items", itemsHandler)
-	http.HandleFunc("GET /fighter", detailHandler("fighter", "slug"))
-	http.HandleFunc("GET /stage", detailHandler("stage", "id"))
-	http.HandleFunc("GET /item", detailHandler("item", "id"))
-	http.HandleFunc("GET /favorites", favoritesHandler)
-	http.HandleFunc("POST /favorites/toggle", toggleFavoriteHandler)
 	fmt.Println("Serveur sur http://localhost:8080")
-	if err := http.ListenAndServe(":8080", nil); err != nil {
-		fmt.Println("Erreur lors du démarrage du serveur :", err)
+	if err := http.ListenAndServe(":8080", routes()); err != nil {
+		log.Fatal(err)
 	}
 }

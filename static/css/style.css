@@ -25,6 +25,8 @@ body {
 
 .flex-container{
     display: flex;
+    flex-wrap: wrap;
+    padding-block: 10px;
     justify-content: space-between;
     padding-inline:24px;
     align-items: center;
@@ -94,25 +96,20 @@ input[type="search"]::placeholder{
     color: var(--texte-secondaire);
 }
 
-#menu{
+#menu {
     display: flex;
-    gap: 12px;
-    padding-inline:16px ;
-    border-radius: 8px;
-    border-bottom: 1px solid var(--bordure);
-    padding-bottom:1rem ;
-}
-#menu a{
-    padding-block: 10px;
-    padding-inline: 16px;
-    border-radius: 8px;
-
+    flex-wrap: wrap;
+    gap: 4px;
 }
 
-#perso-link{
+#menu a {
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+#menu a:hover, #menu a:focus-visible {
     background-color: var(--accent);
     color: var(--texte-sur-accent);
-    font-weight: 700;
 }
 
 #filtre{

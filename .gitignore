@@ -1,0 +1,11 @@
+# Exécutables générés par go build
+*.exe
+/smash-datadex
+
+# Éditeur
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db

@@ -1,14 +1,15 @@
-
-      
-    {{define "header"}}
-    <div class="flex-container">
-        <a id="data_dex" href="/"> Data Dex</a>
-      
-       <a id="favoris" href="/favorites">☆ Favoris</a>
-   </div>
-   {{end}} 
-
-    
+{{define "header"}}
+<header class="flex-container">
+    <a id="data_dex" href="/">Data Dex</a>
+    <nav id="menu" aria-label="Navigation principale">
+        <a href="/">Personnages</a>
+        <a href="/stages">Arènes</a>
+        <a href="/items">Objets</a>
+        <a id="favoris" href="/favorites">☆ Favoris</a>
+        <a href="/about">À propos</a>
+    </nav>
+</header>
+{{end}}
 
 {{define "pagination"}}
 <div id="page_pagination">
@@ -44,4 +45,4 @@
     <p>DataDex · Projet étudiant</p>
 </footer>
 
-{{end}} 
+{{end}}

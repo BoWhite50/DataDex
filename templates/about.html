@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>À propos | DataDex</title>
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    {{template "header" .}}
     <main class="fiche-personnage">
-        <a id="retour" href="home.html">← Retour au catalogue</a>
+        <a id="retour" href="/">← Retour au catalogue</a>
         <h1>À propos de DataDex</h1>
         <p>DataDex est un projet étudiant qui permet d’explorer les personnages,
             les arènes et les objets de Super Smash Bros. Ultimate.</p>
@@ -28,5 +29,6 @@
             </div>
         </section>
     </main>
+    {{template "footer" .}}
 </body>
 </html>
