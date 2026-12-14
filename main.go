@@ -3,9 +3,10 @@ package main
 import (
 	"fmt"
 	"net/http"
-
+	"strconv"
 	"smash-datadex/api"
 	"smash-datadex/services"
+  "html/template"
 )
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -14,26 +15,46 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Erreur :", err)
 		return
 	}
+	numPage, err := strconv.Atoi(r.URL.Query().Get("page"))
+if err != nil || numPage < 1 {
+    numPage = 1
+}
+	
+data := make(map[string]any)
 
-	// Test temporaire de la recherche (FT1).
-	// Essaie : http://localhost:8080/?q=mario  puis  ?q=zelda  puis  ?q=xyz
-	query := r.URL.Query().Get("q") // lit le paramètre "q" dans l'URL
-	results := services.SearchFighters(fighters, query)
-	results = services.FilterBySeries(results, r.URL.Query().Get("serie"))
-	results = services.FilterByAvailability(results, r.URL.Query().Get("dispo"))
-	results = services.FilterByGame(results, r.URL.Query().Get("jeu"))
+taillePage := 9
+total := len(fighters)
 
-	fmt.Fprintf(w, "Recherche %q : %d résultat(s)\n\n", query, len(results))
-	if len(results) == 0 {
-		fmt.Fprintln(w, "Aucun personnage trouvé.")
-	}
-	for _, f := range results {
-		fmt.Fprintln(w, "-", f.Name, "("+f.Series+")")
-	}
+totalPages := total / taillePage
+if total % taillePage != 0 {
+    totalPages++
 }
 
+numPage = min(numPage, max(1, totalPages))
+
+debut := (numPage - 1) * taillePage
+fin := min(debut + taillePage, total)
+
+data["Fighters"] = fighters[debut:fin]
+data["current_page"]= numPage
+data["past_page"]= numPage-1
+data["next_page"]= numPage+1
+data["has_previous"] = numPage > 1
+data["has_next"] = numPage < totalPages
+	page, err := template.ParseFiles("templates/home.html", "templates/layout.html")
+	if err != nil{
+		panic(err)
+	}
+
+	page.ExecuteTemplate(w,"home.html",data)
+
+	
+}
 func main() {
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	
 	http.HandleFunc("/", homeHandler)
+	
 	if err := api.LoadAll(); err != nil {
 		fmt.Println("Attention, API indisponible au démarrage :", err)
 	}

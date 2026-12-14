@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../static/css/style.css">
 </head>
 <body>
+    {{template "header" .}}
     <main>
         <div id="introduction">
             <h1>Explore le catalogue Smash</h1>
@@ -57,47 +58,23 @@
         <section id="Personnages">
             <h2>Personnages</h2>
 
-            <div id="characters_placement">
-                <article class="characters">
-                    <div class="logo_characters" aria-hidden="true">M</div>
-                    <div class="information">
-                        <h3><a href="character.html">Mario</a></h3>
-                        <p>Super Mario</p>
-                    </div>
-                    <button
-                        type="button"
-                        class="favorito"
-                        aria-label="Ajouter Mario aux favoris"
-                    >☆</button>
-                </article>
-
+         <div id="characters_placement">
+                {{range .Fighters}}
                 <article class="characters">
                     <div class="logo_characters" aria-hidden="true">P</div>
                     <div class="information">
-                        <h3>Peach</h3>
-                        <p>Super Mario</p>
+                        <h3><a href="/fighter?slug={{.Slug}}">{{.Name}}</a></h3>
+                        <p>{{.Series}}</p>
                     </div>
                     <button
                         type="button"
                         class="favorito"
-                        aria-label="Ajouter Peach aux favoris"
+                        aria-label="Ajouter {{.Name}} aux favoris"
                     >☆</button>
                 </article>
+                {{end}}
 
-                <article class="characters">
-                    <div class="logo_characters" aria-hidden="true">L</div>
-                    <div class="information">
-                        <h3>Luigi</h3>
-                        <p>Super Mario</p>
-                    </div>
-                    <button
-                        type="button"
-                        class="favorito is-favorite"
-                        aria-label="Retirer Luigi des favoris"
-                    >★</button>
-                </article>
-            </div>
-
+                
             <div id="page_pagination">
                 <div id="page">
                     <label for="par-page" id="label_page">Par page</label>
@@ -109,14 +86,26 @@
                 </div>
 
                 <nav id="pagination" aria-label="Pagination">
-                    <button type="button" id="précédent" disabled>Précédent</button>
-                    <button type="button" id="button1" aria-current="page">1</button>
-                    <button type="button" id="button2">2</button>
-                    <button type="button" id="button3">3</button>
-                    <button type="button" id="buttonsuivant">Suivant</button>
+                 {{if .has_previous}}
+                        <a href="/?page={{.past_page}}">Précédent</a>
+                    {{else}}
+                        <button type="button" id="précédent" disabled>Précédent</button>
+                    {{end}}
+
+                    <span aria-current="page">Page {{.current_page}}</span>
+
+                    {{if .has_next}}
+                        <a href="/?page={{.next_page}}">Suivant</a>
+                    {{else}}
+                        <button type="button" disabled>Suivant</button>
+                        
+                    {{end}}
                 </nav>
             </div>
+        </div>
+
         </section>
     </main>
+    {{template "footer" .}}
 </body>
 </html>
