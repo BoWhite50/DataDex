@@ -22,7 +22,7 @@ func LoadFavorites() ([]string, error) {
 	}
 
 	var slugs []string
-	if err := json.Unmarshal(data, slugs); err != nil {
+	if err := json.Unmarshal(data, &slugs); err != nil {
 		return nil, err
 	}
 	return slugs, nil
@@ -53,8 +53,6 @@ func AddFavorite(slug string) error {
 	return SaveFavorites(slugs)
 }
 
-// RemoveFavorite enlève un slug. Si le slug n'est pas dans la liste,
-// on renvoie une erreur (cas "favori inexistant" de la grille C10).
 func RemoveFavorite(slug string) error {
 	slugs, err := LoadFavorites()
 	if err != nil {
