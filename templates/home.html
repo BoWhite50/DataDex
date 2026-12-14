@@ -25,48 +25,6 @@
                         {{$serie := .serie}}
                         {{range .Series}}
                             <option value="{{.}}"{{if eq $serie .}} selected{{end}}>{{.}}</option>
-                        {{else}}
-                            {{/* Le serveur actuel transmet seulement la page de combattants filtrée. */}}
-                            <option value="Animal Crossing"{{if eq $serie "Animal Crossing"}} selected{{end}}>Animal Crossing</option>
-                            <option value="ARMS"{{if eq $serie "ARMS"}} selected{{end}}>ARMS</option>
-                            <option value="Banjo-Kazooie"{{if eq $serie "Banjo-Kazooie"}} selected{{end}}>Banjo-Kazooie</option>
-                            <option value="Bayonetta"{{if eq $serie "Bayonetta"}} selected{{end}}>Bayonetta</option>
-                            <option value="Castlevania"{{if eq $serie "Castlevania"}} selected{{end}}>Castlevania</option>
-                            <option value="Donkey Kong"{{if eq $serie "Donkey Kong"}} selected{{end}}>Donkey Kong</option>
-                            <option value="Dragon Quest"{{if eq $serie "Dragon Quest"}} selected{{end}}>Dragon Quest</option>
-                            <option value="Duck Hunt"{{if eq $serie "Duck Hunt"}} selected{{end}}>Duck Hunt</option>
-                            <option value="EarthBound"{{if eq $serie "EarthBound"}} selected{{end}}>EarthBound</option>
-                            <option value="Fatal Fury"{{if eq $serie "Fatal Fury"}} selected{{end}}>Fatal Fury</option>
-                            <option value="Final Fantasy"{{if eq $serie "Final Fantasy"}} selected{{end}}>Final Fantasy</option>
-                            <option value="Fire Emblem"{{if eq $serie "Fire Emblem"}} selected{{end}}>Fire Emblem</option>
-                            <option value="F-Zero"{{if eq $serie "F-Zero"}} selected{{end}}>F-Zero</option>
-                            <option value="Game &amp; Watch"{{if eq $serie "Game & Watch"}} selected{{end}}>Game &amp; Watch</option>
-                            <option value="Ice Climber"{{if eq $serie "Ice Climber"}} selected{{end}}>Ice Climber</option>
-                            <option value="Kid Icarus"{{if eq $serie "Kid Icarus"}} selected{{end}}>Kid Icarus</option>
-                            <option value="Kingdom Hearts"{{if eq $serie "Kingdom Hearts"}} selected{{end}}>Kingdom Hearts</option>
-                            <option value="Kirby"{{if eq $serie "Kirby"}} selected{{end}}>Kirby</option>
-                            <option value="Mario"{{if eq $serie "Mario"}} selected{{end}}>Mario</option>
-                            <option value="Mega Man"{{if eq $serie "Mega Man"}} selected{{end}}>Mega Man</option>
-                            <option value="Metal Gear"{{if eq $serie "Metal Gear"}} selected{{end}}>Metal Gear</option>
-                            <option value="Metroid"{{if eq $serie "Metroid"}} selected{{end}}>Metroid</option>
-                            <option value="Minecraft"{{if eq $serie "Minecraft"}} selected{{end}}>Minecraft</option>
-                            <option value="Pac-Man"{{if eq $serie "Pac-Man"}} selected{{end}}>Pac-Man</option>
-                            <option value="Persona"{{if eq $serie "Persona"}} selected{{end}}>Persona</option>
-                            <option value="Pikmin"{{if eq $serie "Pikmin"}} selected{{end}}>Pikmin</option>
-                            <option value="Pokémon"{{if eq $serie "Pokémon"}} selected{{end}}>Pokémon</option>
-                            <option value="Punch-Out!!"{{if eq $serie "Punch-Out!!"}} selected{{end}}>Punch-Out!!</option>
-                            <option value="R.O.B."{{if eq $serie "R.O.B."}} selected{{end}}>R.O.B.</option>
-                            <option value="Sonic the Hedgehog"{{if eq $serie "Sonic the Hedgehog"}} selected{{end}}>Sonic the Hedgehog</option>
-                            <option value="Splatoon"{{if eq $serie "Splatoon"}} selected{{end}}>Splatoon</option>
-                            <option value="Star Fox"{{if eq $serie "Star Fox"}} selected{{end}}>Star Fox</option>
-                            <option value="Street Fighter"{{if eq $serie "Street Fighter"}} selected{{end}}>Street Fighter</option>
-                            <option value="Super Smash Bros."{{if eq $serie "Super Smash Bros."}} selected{{end}}>Super Smash Bros.</option>
-                            <option value="Tekken"{{if eq $serie "Tekken"}} selected{{end}}>Tekken</option>
-                            <option value="The Legend of Zelda"{{if eq $serie "The Legend of Zelda"}} selected{{end}}>The Legend of Zelda</option>
-                            <option value="Wario"{{if eq $serie "Wario"}} selected{{end}}>Wario</option>
-                            <option value="Wii Fit"{{if eq $serie "Wii Fit"}} selected{{end}}>Wii Fit</option>
-                            <option value="Xenoblade Chronicles"{{if eq $serie "Xenoblade Chronicles"}} selected{{end}}>Xenoblade Chronicles</option>
-                            <option value="Yoshi"{{if eq $serie "Yoshi"}} selected{{end}}>Yoshi</option>
                         {{end}}
                     </select>
                 </div>

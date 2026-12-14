@@ -165,6 +165,14 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	disponibilite := query.Get("disponibilite")
 	jeu := query.Get("jeu")
 
+	var series []string
+	for _, fighter := range fighters {
+		if fighter.Series != "" && !slices.Contains(series, fighter.Series) {
+			series = append(series, fighter.Series)
+		}
+	}
+	slices.Sort(series)
+
 	resultats := services.FilterFighters(fighters, search, serie, disponibilite, jeu)
 
 	page, nav := paginate(resultats, r.URL)
@@ -175,6 +183,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		"serie":         serie,
 		"disponibilite": disponibilite,
 		"jeu":           jeu,
+		"Series":        series,
 	}
 
 	renderCatalogPage(w, r, "home.html", data)
