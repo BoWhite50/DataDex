@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "Key": "fighter:link",
+    "Name": "Link",
+    "Series": "The Legend of Zelda",
+    "Collection": "Personnage",
+    "URL": "/fighter?slug=link"
+  }
+]
