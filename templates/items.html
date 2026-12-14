@@ -13,7 +13,7 @@
         <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Objets</h1>
 
-        <form id="recherche-objets" action="/items" method="get">
+        <form id="recherche" action="/items" method="get">
             <input
                 type="search"
                 name="q"
@@ -27,7 +27,7 @@
         <div id="filtre">
             <div id="série_section">
                 <label for="serie">Série</label>
-                <select id="serie" name="serie" form="recherche-objets">
+                <select id="serie" name="serie" form="recherche">
                     <option value="">Toutes les séries</option>
                     {{range .Series}}
                         <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
@@ -37,7 +37,7 @@
 
             <div id="type-section">
                 <label for="type">Type</label>
-                <select id="type" name="type" form="recherche-objets">
+                <select id="type" name="type" form="recherche">
                     <option value="">Tous les types</option>
                     {{range .Types}}
                         <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
@@ -47,7 +47,7 @@
 
             <div id="jeu-section">
                 <label for="poids">Poids</label>
-                <select id="poids" name="poids" form="recherche-objets">
+                <select id="poids" name="poids" form="recherche">
                     <option value="">Tous les poids</option>
                     <option value="lourd" {{if eq .Poids "lourd"}}selected{{end}}>Lourd</option>
                     <option value="non-lourd" {{if eq .Poids "non-lourd"}}selected{{end}}>Non lourd</option>
@@ -55,26 +55,34 @@
             </div>
         </div>
 
-        <button type="submit" form="recherche-objets">Appliquer les filtres</button>
+        <button type="submit" form="recherche">Appliquer les filtres</button>
 
         <div id="arènes-section">
             {{range .Items}}
                 <article class="characters">
                     <div class="logo_characters" aria-hidden="true">O</div>
                     <div class="information">
-                        <h2 class="stages_title">{{.Name}}</h2>
+                        <h2 class="stages_title"><a href="/item?id={{.ID}}">{{.Name}}</a></h2>
                         <p>{{.Series}}</p>
                     </div>
-                    <button
-                        type="button"
-                        class="favorito"
-                        aria-label="Ajouter {{.Name}} aux favoris"
-                    >☆</button>
+                    {{$key := printf "item:%d" .ID}}
+                    <form class="favorite-form" action="/favorites/toggle" method="post">
+                        <input type="hidden" name="key" value="{{$key}}">
+                        <input type="hidden" name="return" value="{{$.ReturnTo}}">
+                        {{if index $.FavoriteKeys $key}}
+                            <button type="submit" class="favorito is-favorite"
+                                    aria-label="Retirer {{.Name}} des favoris">★</button>
+                        {{else}}
+                            <button type="submit" class="favorito"
+                                    aria-label="Ajouter {{.Name}} aux favoris">☆</button>
+                        {{end}}
+                    </form>
                 </article>
             {{else}}
                 <p>Aucun objet ne correspond à ta recherche.</p>
             {{end}}
         </div>
+        {{template "pagination" .Pagination}}
     </main>
 
     {{template "footer" .}}

@@ -22,7 +22,6 @@
                     aria-label="Rechercher un combattant"
                     placeholder="Rechercher un combattant…"
                 >
-                <input type="hidden"value="{{.par_page}}">
                 <input type="submit" value="Rechercher">
             </form>
         </div>
@@ -106,39 +105,7 @@
                 {{end}}
             </div>
 
-            <div id="page_pagination">
-                <div id="page" >
-            
-
-                    <label for="par-page" id="label_page">Par page</label>
-                    <select id="par-page" name="par-page" form="recherche">
-                        <option value="9" {{if eq .par_page 9}}selected{{end}}>9</option>
-                        <option value="18" {{if eq .par_page 18}}selected{{end}}>18</option>
-                        <option value="27" {{if eq .par_page 27}}selected{{end}}>27</option>
-                        <option value="86" {{if eq .par_page 86}}selected{{end}}>Tout</option>
-                    </select>
-    <button type="submit" form="recherche">Appliquer</button>
-</div>
-                </form>
-
-                {{if .Fighters}}
-                    <nav id="pagination" aria-label="Pagination">
-                        {{if .has_previous}}
-                            <a href="/?page={{.past_page}}&amp;par-page={{.par_page}}&amp;q={{.q}}&amp;serie={{.serie}}&amp;disponibilite={{.disponibilite}}&amp;jeu={{.jeu}}">Précédent</a>
-                        {{else}}
-                            <button type="button" id="précédent" disabled>Précédent</button>
-                        {{end}}
-
-                        <span aria-current="page">Page {{.current_page}}</span>
-
-                        {{if .has_next}}
-                            <a href="/?page={{.next_page}}&amp;par-page={{.par_page}}&amp;q={{.q}}&amp;serie={{.serie}}&amp;disponibilite={{.disponibilite}}&amp;jeu={{.jeu}}">Suivant</a>
-                        {{else}}
-                            <button type="button" disabled>Suivant</button>
-                        {{end}}
-                    </nav>
-                {{end}}
-            </div>
+            {{template "pagination" .Pagination}}
         </section>
     </main>
 

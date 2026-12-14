@@ -216,6 +216,8 @@ button{
 
 #page_pagination{
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     justify-content: space-between;
     align-items: center;
     margin-top: 16px;
@@ -229,21 +231,19 @@ button{
 
 #pagination{
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap:8px;
-    min-width: 44px;
-    min-height: 44px;
-    padding-inline: 12px;
-    border-radius: 8px;
-    font-size: 14px;
     font-size: 14px;
     font-weight:600;
 }
-#pagination
-button{
-    background-color: var(--fond-surface);
-    color: var(--texte-principal);
-    border: 1px solid var(--bordure);
-    min-width: 44px;
+#page button, #pagination a, #pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--accent);
+    color: var(--texte-sur-accent);
+    border: 1px solid transparent;
     min-height: 44px;
     padding-inline:12px ;
     border-radius: 8px;
@@ -251,11 +251,14 @@ button{
     font-weight: 600;
 }
 
-#pagination #button1{
-    background-color: var(--accent);
-    color: var(--texte-principal);
+#page button:hover, #pagination a:hover {
+    background-color: var(--accent-survol);
 }
-#précédent{
+#pagination button:disabled {
+    cursor: default;
+    background-color: var(--fond-surface);
+    color: var(--texte-principal);
+    border-color: var(--bordure);
     opacity: 0.5;
 }
 
@@ -301,6 +304,12 @@ button{
    margin-top: 0;
    font-size: 20px;
     font-weight: 700;
+}
+
+.stages_title a:hover,
+.stages_title a:focus-visible {
+    color: var(--accent-survol);
+    text-decoration: underline;
 }
 
 .favorite-form {
