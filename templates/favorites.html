@@ -4,46 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Favoris | DataDex</title>
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    {{template "header" .}}
+
     <main id="arène_main">
-        <a id="retour" href="home.html">← Retour au catalogue</a>
+        <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Favoris</h1>
 
         <div id="arènes-section">
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">L</div>
+            {{range .Favorites}}
+                <article class="characters">
+                    <div class="information">
+                        <h2 class="stages_title"><a href="{{.URL}}">{{.Name}}</a></h2>
+                        <p>{{.Collection}}{{if .Series}} · {{.Series}}{{end}}</p>
+                    </div>
 
-                <div class="information">
-                    <h2 class="stages_title">Luigi</h2>
-                    <p>Personnage · Super Mario</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="favorito is-favorite"
-                    aria-label="Retirer Luigi des favoris"
-                >★</button>
-            </article>
-
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">C</div>
-
-                <div class="information">
-                    <h2 class="stages_title">Champ de bataille</h2>
-                    <p>Arène · Trois plateformes flottantes</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="favorito is-favorite"
-                    aria-label="Retirer Champ de bataille des favoris"
-                >★</button>
-            </article>
+                    <form class="favorite-form" action="/favorites/toggle" method="post">
+                        <input type="hidden" name="key" value="{{.Key}}">
+                        <input type="hidden" name="return" value="/favorites">
+                        <button type="submit" class="favorito is-favorite"
+                                aria-label="Retirer {{.Name}} des favoris">★</button>
+                    </form>
+                </article>
+            {{else}}
+                <p>Aucun favori pour le moment.</p>
+            {{end}}
         </div>
-
-        <p hidden>Aucun favori pour le moment.</p>
     </main>
+
+    {{template "footer" .}}
 </body>
 </html>

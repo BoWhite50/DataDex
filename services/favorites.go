@@ -3,88 +3,97 @@ package services
 import (
 	"encoding/json"
 	"errors"
+	"net/url"
 	"os"
-
-	"smash-datadex/models"
+	"path/filepath"
+	"strings"
+	"sync"
 )
 
-const favoritesFile = "data/favorites.json"
+type FavoritesStore struct {
+	Path string
+	mu   sync.Mutex
+}
 
-// LoadFavorites lit le fichier et renvoie la liste des slugs favoris.
-func LoadFavorites() ([]string, error) {
-	data, err := os.ReadFile(favoritesFile)
+type Favorite struct {
+	Key        string
+	Name       string
+	Series     string
+	Collection string
+	URL        string
+}
 
+func (s *FavoritesStore) Load() ([]Favorite, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.load()
+}
+
+func (s *FavoritesStore) load() ([]Favorite, error) {
+	content, err := os.ReadFile(s.Path)
 	if errors.Is(err, os.ErrNotExist) {
-		return []string{}, nil
+		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 
-	var slugs []string
-	if err := json.Unmarshal(data, &slugs); err != nil {
-		return nil, err
+	var favorites []Favorite
+	if err := json.Unmarshal(content, &favorites); err != nil {
+		// Les anciennes versions stockaient uniquement les slugs des personnages.
+		var slugs []string
+		if json.Unmarshal(content, &slugs) != nil {
+			return nil, err
+		}
+		favorites = nil
+		for _, slug := range slugs {
+			favorites = append(favorites, Favorite{Key: "fighter:" + slug, Name: strings.ReplaceAll(slug, "-", " "), Collection: "Personnage", URL: "/fighter?slug=" + url.QueryEscape(slug)})
+		}
 	}
-	return slugs, nil
+	return favorites, nil
 }
 
-func SaveFavorites(slugs []string) error {
-	data, err := json.MarshalIndent(slugs, "", "  ")
+func (s *FavoritesStore) save(favorites []Favorite) error {
+	file, err := os.CreateTemp(filepath.Dir(s.Path), "favorites-*.json")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(favoritesFile, data, 0644)
+	defer os.Remove(file.Name())
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(favorites); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+
+	return os.Rename(file.Name(), s.Path)
 }
 
-// AddFavorite ajoute un slug, sans créer de doublon.
-func AddFavorite(slug string) error {
-	slugs, err := LoadFavorites()
+func (s *FavoritesStore) Toggle(entry CatalogEntry) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	favorites, err := s.load()
 	if err != nil {
 		return err
 	}
 
-	for _, s := range slugs {
-		if s == slug {
-			return nil
+	for i, favorite := range favorites {
+		if favorite.Key == entry.Key {
+			return s.save(append(favorites[:i], favorites[i+1:]...))
 		}
 	}
 
-	slugs = append(slugs, slug)
-	return SaveFavorites(slugs)
-}
-
-func RemoveFavorite(slug string) error {
-	slugs, err := LoadFavorites()
-	if err != nil {
-		return err
-	}
-
-	kept := []string{}
-	found := false
-
-	for _, s := range slugs {
-		if s == slug {
-			found = true
-			continue
-		}
-		kept = append(kept, s)
-	}
-
-	if !found {
-		return errors.New("favori introuvable")
-	}
-	return SaveFavorites(kept)
-}
-
-func FavoriteFighters(fighters []models.Fighter, slugs []string) []models.Fighter {
-	var results []models.Fighter
-	for _, f := range fighters {
-		for _, s := range slugs {
-			if f.Slug == s {
-				results = append(results, f)
-				break
-			}
-		}
-	}
-	return results
+	favorites = append(favorites, Favorite{
+		Key:        entry.Key,
+		Name:       entry.Name,
+		Series:     entry.Series,
+		Collection: entry.Collection,
+		URL:        entry.URL,
+	})
+	return s.save(favorites)
 }

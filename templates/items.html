@@ -4,44 +4,87 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Objets | DataDex</title>
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    {{template "header" .}}
+
     <main id="arène_main">
-        <a id="retour" href="home.html">← Retour au catalogue</a>
+        <a id="retour" href="/">← Retour au catalogue</a>
         <h1>Objets</h1>
 
-        <div id="arènes-section">
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">B</div>
+        <form id="recherche" action="/items" method="get">
+            <input
+                type="search"
+                name="q"
+                value="{{.Q}}"
+                aria-label="Rechercher par nom ou série"
+                placeholder="Rechercher par nom ou série…"
+            >
+            <input type="submit" value="Rechercher">
+        </form>
 
-                <div class="information">
-                    <h2 class="stages_title">Bob-omb</h2>
-                    <p>Objet explosif</p>
-                </div>
+        <div id="filtre">
+            <div id="série_section">
+                <label for="serie">Série</label>
+                <select id="serie" name="serie" form="recherche">
+                    <option value="">Toutes les séries</option>
+                    {{range .Series}}
+                        <option value="{{.}}" {{if eq . $.Serie}}selected{{end}}>{{.}}</option>
+                    {{end}}
+                </select>
+            </div>
 
-                <button
-                    type="button"
-                    class="favorito"
-                    aria-label="Ajouter Bob-omb aux favoris"
-                >☆</button>
-            </article>
+            <div id="type-section">
+                <label for="type">Type</label>
+                <select id="type" name="type" form="recherche">
+                    <option value="">Tous les types</option>
+                    {{range .Types}}
+                        <option value="{{.}}" {{if eq . $.Type}}selected{{end}}>{{.}}</option>
+                    {{end}}
+                </select>
+            </div>
 
-            <article class="characters">
-                <div class="logo_characters" aria-hidden="true">É</div>
-
-                <div class="information">
-                    <h2 class="stages_title">Épée laser</h2>
-                    <p>Arme de mêlée</p>
-                </div>
-
-                <button
-                    type="button"
-                    class="favorito"
-                    aria-label="Ajouter Épée laser aux favoris"
-                >☆</button>
-            </article>
+            <div id="jeu-section">
+                <label for="poids">Poids</label>
+                <select id="poids" name="poids" form="recherche">
+                    <option value="">Tous les poids</option>
+                    <option value="lourd" {{if eq .Poids "lourd"}}selected{{end}}>Lourd</option>
+                    <option value="non-lourd" {{if eq .Poids "non-lourd"}}selected{{end}}>Non lourd</option>
+                </select>
+            </div>
         </div>
+
+        <button type="submit" form="recherche">Appliquer les filtres</button>
+
+        <div id="arènes-section">
+            {{range .Items}}
+                <article class="characters">
+                    <div class="logo_characters" aria-hidden="true">O</div>
+                    <div class="information">
+                        <h2 class="stages_title"><a href="/item?id={{.ID}}">{{.Name}}</a></h2>
+                        <p>{{.Series}}</p>
+                    </div>
+                    {{$key := printf "item:%d" .ID}}
+                    <form class="favorite-form" action="/favorites/toggle" method="post">
+                        <input type="hidden" name="key" value="{{$key}}">
+                        <input type="hidden" name="return" value="{{$.ReturnTo}}">
+                        {{if index $.FavoriteKeys $key}}
+                            <button type="submit" class="favorito is-favorite"
+                                    aria-label="Retirer {{.Name}} des favoris">★</button>
+                        {{else}}
+                            <button type="submit" class="favorito"
+                                    aria-label="Ajouter {{.Name}} aux favoris">☆</button>
+                        {{end}}
+                    </form>
+                </article>
+            {{else}}
+                <p>Aucun objet ne correspond à ta recherche.</p>
+            {{end}}
+        </div>
+        {{template "pagination" .Pagination}}
     </main>
+
+    {{template "footer" .}}
 </body>
 </html>

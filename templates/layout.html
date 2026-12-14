@@ -1,18 +1,48 @@
+{{define "header"}}
+<header class="flex-container">
+    <a id="data_dex" href="/">Data Dex</a>
+    <nav id="menu" aria-label="Navigation principale">
+        <a href="/">Personnages</a>
+        <a href="/stages">Arènes</a>
+        <a href="/items">Objets</a>
+        <a id="favoris" href="/favorites">☆ Favoris</a>
+        <a href="/about">À propos</a>
+    </nav>
+</header>
+{{end}}
 
-      
-    {{define "header"}}
-    <div class="flex-container">
-        <a id="data_dex" href="/"> Data Dex</a>
-      
-       <a id="favoris" href="/favorites">☆ Favoris</a>
-   </div>
-   {{end}} 
-
-    
+{{define "pagination"}}
+<div id="page_pagination">
+    <div id="page">
+        <label for="par-page" id="label_page">Par page</label>
+        <select id="par-page" name="par-page" form="recherche">
+            {{range .Sizes}}
+                <option value="{{.}}"{{if eq . $.PerPage}} selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <button type="submit" form="recherche">Appliquer</button>
+    </div>
+    {{if .TotalPages}}
+        <nav id="pagination" aria-label="Pagination">
+            {{if .PreviousURL}}
+                <a href="{{.PreviousURL}}" rel="prev">Précédent</a>
+            {{else}}
+                <button type="button" disabled>Précédent</button>
+            {{end}}
+            <span aria-current="page">Page {{.Current}} sur {{.TotalPages}}</span>
+            {{if .NextURL}}
+                <a href="{{.NextURL}}" rel="next">Suivant</a>
+            {{else}}
+                <button type="button" disabled>Suivant</button>
+            {{end}}
+        </nav>
+    {{end}}
+</div>
+{{end}}
 
 {{define "footer"}}
 <footer>
     <p>DataDex · Projet étudiant</p>
 </footer>
 
-{{end}} 
+{{end}}
