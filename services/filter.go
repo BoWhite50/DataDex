@@ -73,3 +73,11 @@ func FilterByGame(fighters []models.Fighter, game string) []models.Fighter {
 
 	return results
 }
+
+func FilterFighters(fighters []models.Fighter, q, serie, dispo, jeu string) []models.Fighter {
+	results := SearchFighters(fighters, q)
+	results = FilterBySeries(results, serie)
+	results = FilterByAvailability(results, dispo)
+	results = FilterByGame(results, jeu)
+	return results
+}
