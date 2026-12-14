@@ -21,6 +21,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	results := services.SearchFighters(fighters, query)
 	results = services.FilterBySeries(results, r.URL.Query().Get("serie"))
 	results = services.FilterByAvailability(results, r.URL.Query().Get("dispo"))
+	results = services.FilterByGame(results, r.URL.Query().Get("jeu"))
 
 	fmt.Fprintf(w, "Recherche %q : %d résultat(s)\n\n", query, len(results))
 	if len(results) == 0 {
@@ -33,7 +34,6 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 	http.HandleFunc("/", homeHandler)
-	// charge le cache
 	if err := api.LoadAll(); err != nil {
 		fmt.Println("Attention, API indisponible au démarrage :", err)
 	}

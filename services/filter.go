@@ -45,3 +45,31 @@ func FilterByAvailability(fighters []models.Fighter, availability string) []mode
 
 	return results
 }
+
+func FilterByGame(fighters []models.Fighter, game string) []models.Fighter {
+	game = strings.TrimSpace(game)
+
+	if game == "" {
+		return fighters
+	}
+
+	var results []models.Fighter
+
+	for _, f := range fighters {
+		if game == "new" {
+			if len(f.AlsoAppearsIn) == 0 {
+				results = append(results, f)
+			}
+			continue
+		}
+
+		for _, g := range f.AlsoAppearsIn {
+			if strings.EqualFold(g, game) {
+				results = append(results, f)
+				break
+			}
+		}
+	}
+
+	return results
+}
